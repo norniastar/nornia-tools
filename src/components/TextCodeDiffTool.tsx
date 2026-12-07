@@ -1,3 +1,4 @@
+import { trackUsage } from '../lib/usage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpAZ, FileDiff, RefreshCw, Trash2 } from 'lucide-react';
 import { DiffEditor } from '@monaco-editor/react';
@@ -368,18 +369,28 @@ const TextCodeDiffTool = () => {
       scrollBeyondLastLine: false,
     });
     updateSummaryFromEditor();
+    let userEdited = false;
+    let counted = false;
     editor.getOriginalEditor?.().onDidChangeModelContent?.(() => {
       if (isApplyingProgrammaticChange.current) return;
+      userEdited = true;
       const nextValue = editor.getOriginalEditor().getValue();
       setLeftInput(nextValue);
     });
     editor.getModifiedEditor?.().onDidChangeModelContent?.(() => {
       if (isApplyingProgrammaticChange.current) return;
+      userEdited = true;
       const nextValue = editor.getModifiedEditor().getValue();
       setRightInput(nextValue);
     });
     editor.onDidUpdateDiff?.(() => {
       updateSummaryFromEditor();
+      if (!counted && userEdited && !isApplyingProgrammaticChange.current &&
+          editor.getOriginalEditor().getValue() && editor.getModifiedEditor().getValue() &&
+          editor.getLineChanges() !== null) {
+        counted = true;
+        trackUsage('text-code-diff');
+      }
     });
   };
 

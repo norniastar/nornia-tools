@@ -1,3 +1,4 @@
+import { trackUsage } from '../lib/usage';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Link2, Trash2 } from 'lucide-react';
 import Tooltip from './Tooltip';
@@ -231,7 +232,13 @@ const URLCodecTool = () => {
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">结果</div>
           <Tooltip text="复制结果">
             <button
-              onClick={() => output && copyText(output, 'output')}
+              onClick={async () => {
+                if (!output) return;
+                try {
+                  await copyText(output, 'output');
+                  if (statusTone !== 'error') trackUsage('url-codec');
+                } catch {}
+              }}
               className={`p-2 transition-colors rounded-md ${copiedKey === 'output' ? 'text-[#0057c1] bg-blue-50' : 'text-slate-500 hover:bg-slate-100'}`}
               disabled={!output}
             >

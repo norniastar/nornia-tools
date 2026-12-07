@@ -1,3 +1,4 @@
+import { trackUsage } from '../lib/usage';
 import { useEffect, useState } from 'react';
 import { RefreshCw, Copy, Check } from 'lucide-react';
 import Tooltip from './Tooltip';
@@ -30,7 +31,7 @@ const UUIDGeneratorTool = () => {
         actions={
           <Tooltip text="刷新">
             <button 
-              onClick={generate} 
+              onClick={() => { generate(); trackUsage('uuid'); }}
               className="p-2 text-slate-500 hover:bg-slate-100 transition-colors rounded-md"
             >
               <RefreshCw className="w-5 h-5" />
@@ -47,7 +48,8 @@ const UUIDGeneratorTool = () => {
           {formats.map((format, i) => (
             <div 
               key={i} 
-              onClick={() => copyText(format.value, i)}
+              onClick={async () => { if (!format.value) return;
+                try { await copyText(format.value, i); trackUsage('uuid'); } catch {} }}
               className={`group rounded-xl bg-white border transition-all p-4 flex items-center justify-between gap-4 cursor-pointer relative overflow-hidden ${copiedKey === i ? 'border-blue-300 bg-blue-50/20' : 'border-slate-200 hover:border-blue-300 hover:bg-blue-50/30'}`}
             >
               <div className="flex items-center gap-4 w-full">
