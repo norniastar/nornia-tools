@@ -1,6 +1,7 @@
 type Tool = 'uuid' | 'url-codec' | 'text-code-diff';
 
-export const excludedUsageKey = 'nornia:usage:excluded';
+// Respect browser exclusions saved before the footer control was removed.
+const excludedUsageKey = 'nornia:usage:excluded';
 const browserKey = 'nornia:usage:browser';
 const last = new Map<Tool, number>();
 
