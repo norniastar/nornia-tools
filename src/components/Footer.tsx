@@ -17,7 +17,7 @@ const Footer = () => {
           catch { setError(true); }
         }} className="normal-case tracking-normal">
           <summary className="cursor-pointer">使用统计与隐私</summary>
-          <p className="my-2 max-w-xs">仅统计工具使用次数，使用随机浏览器标识去重，不发送工具内的输入或结果。统计保留 30 天。</p>
+          <p className="my-2 max-w-xs">统计工具使用次数、访问 IP 和随机浏览器标识，保留 30 天。不采集工具内的输入或结果。</p>
           <label className="flex items-center gap-1">
             <input type="checkbox" disabled={excluded === null || error} checked={excluded ?? false} onChange={(event) => {
               try {

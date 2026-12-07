@@ -37,13 +37,15 @@ export default {
         request.headers.get('Sec-Fetch-Site') !== 'same-origin') return reply(403);
     if (request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1') return reply(204);
     if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply(415);
+    const ip = request.headers.get('CF-Connecting-IP');
+    if (!ip || ip.length > 45 || !/^[0-9A-Fa-f:.]+$/.test(ip)) return reply(400);
     const event = await readEvent(request);
     if (!event || Object.keys(event).length !== 2 || !tools.has(event.tool) ||
         typeof event.browser !== 'string' || !uuidV4.test(event.browser)) return reply(400);
     await env.USAGE.prepare(
-      'INSERT INTO tool_usage (day, tool, browser) VALUES (?, ?, ?) ' +
-      'ON CONFLICT (day, tool, browser) DO UPDATE SET uses = min(uses + 1, 120)'
-    ).bind(localDay(Date.now()), event.tool, event.browser).run();
+      'INSERT INTO tool_usage (day, tool, browser, ip) VALUES (?, ?, ?, ?) ' +
+      'ON CONFLICT (day, tool, browser, ip) DO UPDATE SET uses = min(uses + 1, 120)'
+    ).bind(localDay(Date.now()), event.tool, event.browser, ip).run();
     return reply(204);
   },
   async scheduled(controller, env) {
